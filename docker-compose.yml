@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend-node
+    container_name: backend_node
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./backend-node/.env
+    depends_on:
+      - ai-service
+    networks:
+      - skincheck_network
+  postgres:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_DB: skincheck
+      POSTGRES_USER: skincheck_user
+      POSTGRES_PASSWORD: skincheck_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - skincheck_network
+
+  ai-service:
+    build: ./ai-service
+    container_name: ai_service
+    networks:
+      - skincheck_network
+
+networks:
+  skincheck_network:
+    driver: bridge
+
+volumes:
+  backend_logs:
+  ai_models:
+  postgres_data:
